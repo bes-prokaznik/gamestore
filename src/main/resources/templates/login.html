@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Вход</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+<section class="auth-box">
+    <h1>Вход в личный кабинет</h1>
+    <p class="muted">Войдите по электронной почте и паролю</p>
+
+    <div class="alert alert--error" th:if="${param.error}">Неверная почта или пароль</div>
+    <div class="alert alert--ok" th:if="${param.registered}">Регистрация прошла успешно! Войдите в аккаунт.</div>
+
+    <form method="post" th:action="@{/login}">
+        <label>Электронная почта
+            <input type="email" name="username" required placeholder="you@example.ru">
+        </label>
+        <label>Пароль
+            <input type="password" name="password" required placeholder="••••••">
+        </label>
+        <button class="btn btn--accent btn--full" type="submit">Войти</button>
+    </form>
+    <p class="muted">Нет аккаунта? <a th:href="@{/register}">Зарегистрируйтесь</a></p>
+    <p class="muted">Забыли пароль? <a th:href="@{/forgot-password}">Восстановить</a></p>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

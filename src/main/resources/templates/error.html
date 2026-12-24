@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Ошибка</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+<section class="section auth-box">
+    <h1>Ой, что-то пошло не так</h1>
+    <p class="muted">Похоже, такой страницы нет или произошла ошибка.</p>
+    <a class="btn btn--accent" th:href="@{/}">На главную</a>
+</section>
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

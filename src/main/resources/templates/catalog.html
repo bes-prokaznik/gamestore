@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title th:text="${platformTitle} + (${categoryTitle} == null ? '' : ' — ' + ${categoryTitle})">Каталог</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+<div th:replace="~{fragments/common :: alert}"></div>
+
+<section class="section">
+    <h1 th:text="${platformTitle} + (${categoryTitle} == null ? '' : ' — ' + ${categoryTitle})">Каталог</h1>
+
+    <div class="catalog">
+        <!-- ===== Фильтры и сортировка ===== -->
+        <aside class="filters">
+            <h3>Фильтры</h3>
+            <form method="get" th:action="@{${baseQuery}}">
+                <label>Поиск по названию
+                    <input type="text" name="search" th:value="${filters.search}">
+                </label>
+                <label>Платформа
+                    <select name="platform">
+                        <option value="">Любая</option>
+                        <option th:each="pl : ${T(ru.gamestore.model.enums.Platform).values()}"
+                                th:value="${pl.name()}"
+                                th:text="${pl.displayName}"
+                                th:selected="${platform != null and platform.name() == pl.name()}"></option>
+                    </select>
+                </label>
+                <label>Возрастной рейтинг
+                    <select name="ageRating">
+                        <option value="">Любой</option>
+                        <option value="0+" th:selected="${filters.ageRating == '0+'}">0+</option>
+                        <option value="6+" th:selected="${filters.ageRating == '6+'}">6+</option>
+                        <option value="12+" th:selected="${filters.ageRating == '12+'}">12+</option>
+                        <option value="16+" th:selected="${filters.ageRating == '16+'}">16+</option>
+                        <option value="18+" th:selected="${filters.ageRating == '18+'}">18+</option>
+                    </select>
+                </label>
+                <label>Жанр
+                    <input type="text" name="genre" placeholder="Экшен, Гонки..." th:value="${filters.genre}">
+                </label>
+                <label>Язык
+                    <select name="language">
+                        <option value="">Любой</option>
+                        <option value="Русский" th:selected="${filters.language == 'Русский'}">Русский</option>
+                        <option value="Английский" th:selected="${filters.language == 'Английский'}">Английский</option>
+                    </select>
+                </label>
+                <label>Наличие от (шт.)
+                    <input type="number" name="minStock" min="0" th:value="${filters.minStock}">
+                </label>
+                <label>Сортировка
+                    <select name="sort">
+                        <option value="name" th:selected="${filters.sort == 'name'}">По алфавиту (А–Я)</option>
+                        <option value="nameDesc" th:selected="${filters.sort == 'nameDesc'}">По алфавиту (Я–А)</option>
+                        <option value="priceAsc" th:selected="${filters.sort == 'priceAsc'}">По цене (сначала дешевле)</option>
+                        <option value="priceDesc" th:selected="${filters.sort == 'priceDesc'}">По цене (сначала дороже)</option>
+                        <option value="stockDesc" th:selected="${filters.sort == 'stockDesc'}">По наличию (много штук)</option>
+                    </select>
+                </label>
+                <button class="btn btn--accent btn--full" type="submit">Применить</button>
+                <a class="btn btn--ghost btn--full" th:href="@{${baseQuery}}">Сбросить</a>
+            </form>
+        </aside>
+
+        <!-- ===== Товары ===== -->
+        <div class="catalog__results">
+            <p class="muted">Найдено товаров: <span th:text="${products.totalElements}"></span></p>
+            <div class="grid">
+                <div class="card" th:each="p : ${products}">
+                    <a th:href="@{'/product/' + ${p.id}}">
+                        <img th:src="@{'/img/products/' + ${#strings.listSplit(p.photos, ',')[0]}}" alt="Фото товара">
+                    </a>
+                    <div class="card__body">
+                        <span class="card__platform" th:text="${p.platformTitle}"></span>
+                        <a class="card__name" th:href="@{'/product/' + ${p.id}}" th:text="${p.name}"></a>
+                        <div class="card__meta">
+                            <span class="stars" th:if="${p.reviewCount > 0}"
+                                  th:text="'★ ' + ${#numbers.formatDecimal(p.avgRating, 1, 1)}"></span>
+                            <span class="stock" th:classappend="${p.inStock()} ? 'stock--ok' : 'stock--out'"
+                                  th:text="${p.inStock()} ? 'В наличии: ' + ${p.stock} + ' шт.' : 'Нет в наличии'"></span>
+                            <span th:if="${p.bestDiscount > 0}" class="discount" th:text="'-' + ${p.bestDiscount} + '%'"></span>
+                        </div>
+                        <div class="card__price">
+                            <span th:text="${#numbers.formatDecimal(p.discountedPrice, 1, 2)} + ' ₽'"></span>
+                            <del th:if="${p.bestDiscount > 0}"
+                                 th:text="${#numbers.formatDecimal(p.price, 1, 2)} + ' ₽'"></del>
+                        </div>
+                        <form th:action="@{/cart/add/{id}(id=${p.id})}" method="post">
+                            <button class="btn btn--accent btn--small" type="submit"
+                                    th:disabled="${p.stock == 0}">В корзину</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <p class="muted" th:if="${products.isEmpty()}">Ничего не найдено — попробуйте изменить фильтры.</p>
+
+            <!-- Пагинация -->
+            <div class="pagination" th:if="${totalPages > 1}">
+                <a th:each="i : ${#numbers.sequence(1, totalPages)}"
+                   th:href="@{${baseQuery} + (${filterQuery} != '' ? ${filterQuery} + '&' : '?') + 'page=' + ${i}}"
+                   th:text="${i}" th:classappend="${i == page} ? 'active'"></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

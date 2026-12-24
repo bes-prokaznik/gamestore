@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Личный кабинет</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+<section class="section">
+    <h1>Личный кабинет</h1>
+
+    <div class="alert alert--ok" th:if="${justPaidId}">
+        Заказ <b th:text="'№' + ${justPaidId}"></b> успешно оплачен! Бонусы уже начислены ⭐
+    </div>
+
+    <!-- Профиль и бонусный счёт -->
+    <div class="account-grid">
+        <div class="panel">
+            <h3>Профиль</h3>
+            <p><b th:text="${user.fullName}"></b></p>
+            <p class="muted" th:text="${user.email}"></p>
+        </div>
+        <div class="panel">
+            <h3>Бонусный счёт</h3>
+            <p class="bonus-big"><span th:text="${user.bonusBalance}"></span> ⭐</p>
+            <p class="muted">Бонусы можно списать при оплате заказа — до половины суммы.</p>
+        </div>
+        <div class="panel">
+            <h3>Текущая покупка (корзина)</h3>
+            <p th:if="${!cart.isEmpty()}">
+                <span th:each="item, st : ${cart}">
+                    <span th:text="${item.quantity} + ' × ' + ${item.product.name}"></span><span th:unless="${st.last}">, </span>
+                </span>
+            </p>
+            <p class="muted" th:unless="${cart.isEmpty()}">
+                Сумма: <b th:text="${#numbers.formatDecimal(cartTotal, 1, 2)} + ' ₽'"></b>
+            </p>
+            <p class="muted" th:if="${cart.isEmpty()}">Корзина пуста.</p>
+            <a class="btn btn--accent btn--small" th:href="@{/cart}">Открыть корзину</a>
+        </div>
+    </div>
+
+    <!-- История покупок -->
+    <h2>История покупок</h2>
+    <table class="table" th:if="${!orders.isEmpty()}">
+        <thead><tr><th>№</th><th>Дата</th><th>Статус</th><th>Бонусы</th><th>Сумма</th><th>Состав</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td th:text="'№' + ${o.id}"></td>
+            <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${o.status.displayName}"></td>
+            <td th:text="${o.bonusSpent > 0} ? '−' + ${o.bonusSpent} + ' / +' + ${o.bonusEarned} : '+' + ${o.bonusEarned}"></td>
+            <td th:text="${#numbers.formatDecimal(o.total, 1, 2)} + ' ₽'"></td>
+            <td>
+                <span th:each="item, st : ${o.items}">
+                    <span th:text="${item.quantity} + ' × ' + ${item.product.name}"></span><span th:unless="${st.last}">, </span>
+                </span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="muted" th:if="${orders.isEmpty()}">Пока покупок нет — всё впереди!</p>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

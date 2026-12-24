@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="120" viewBox="0 0 1180 120">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#241033"/><stop offset="100%" stop-color="#5c1a7a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1180" height="120" fill="url(#g)"/>
+  <circle cx="967.5999999999999" cy="30.0" r="33.6" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="177.0" cy="96.0" r="26.4" fill="rgba(255,255,255,0.06)"/>
+  <text x="50%" y="46%" text-anchor="middle" font-family="Arial, sans-serif" font-size="13.2" font-weight="bold" fill="#ffffff">🎃 Хэллоуин в GameStore</text>
+  <text x="50%" y="60%" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.6" fill="rgba(255,255,255,0.75)">Страшно выгодные скидки на хорроры</text>
+</svg>

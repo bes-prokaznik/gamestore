@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(content)">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="${title}">GameStore</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- ===== Рекламный баннер акции в шапке ===== -->
+<th:block th:fragment="promoBanner">
+    <div class="promo-banner" th:if="${promotions != null and !promotions.isEmpty()}"
+         th:style="'background-image:url(' + @{/img/banners/} + ${promotions[0].bannerImage} + ')'">
+        <div class="promo-banner__inner">
+            <span class="promo-banner__tag">Акция</span>
+            <span class="promo-banner__title" th:text="${promotions[0].title}"></span>
+            <span class="promo-banner__desc" th:text="${promotions[0].description}"></span>
+            <a class="btn btn--accent" th:href="@{/catalog}">Смотреть каталог</a>
+        </div>
+    </div>
+</th:block>
+
+<!-- ===== Плашка с сообщением об ошибке ===== -->
+<th:block th:fragment="alert">
+    <div class="alert alert--error" th:if="${error}" th:text="${error}"></div>
+</th:block>
+
+<!-- ===== Шапка сайта ===== -->
+<th:block th:fragment="header">
+    <div th:replace="~{fragments/common :: promoBanner}"></div>
+    <header class="header">
+        <div class="container header__inner">
+            <a class="logo" th:href="@{/}"><span class="logo__accent">Game</span>Store</a>
+
+            <!-- Каталог: платформы — заголовки, категории — столбцы -->
+            <nav class="nav">
+                <div class="nav__item nav__dropdown">
+                    <a class="nav__link" th:href="@{/catalog}">Каталог ▾</a>
+                    <div class="dropdown">
+                        <div class="dropdown__col" th:each="pl : ${T(ru.gamestore.model.enums.Platform).values()}">
+                            <a class="dropdown__title" th:href="@{'/catalog/' + ${pl.name()}}"
+                               th:text="${pl.displayName}">Платформа</a>
+                            <a class="dropdown__link" th:href="@{'/catalog/' + ${pl.name()} + '/CONSOLE'}">Консоли</a>
+                            <a class="dropdown__link" th:href="@{'/catalog/' + ${pl.name()} + '/GAME'}">Игры</a>
+                            <a class="dropdown__link" th:href="@{'/catalog/' + ${pl.name()} + '/PAYCARD'}">Карты оплаты</a>
+                        </div>
+                    </div>
+                </div>
+                <a class="nav__link" th:href="@{/reviews}">Оценить игру</a>
+                <a class="nav__link" th:href="@{/catalog(search='')}">Все товары</a>
+            </nav>
+
+            <!-- Поиск по названию -->
+            <form class="search" method="get" th:action="@{/catalog}">
+                <input type="search" name="search" placeholder="Поиск по названию...">
+                <button type="submit">Найти</button>
+            </form>
+
+            <!-- Вход / личный кабинет -->
+            <div class="header__auth" sec:authorize="isAnonymous()">
+                <a class="btn btn--ghost" th:href="@{/login}">Вход</a>
+                <a class="btn btn--accent" th:href="@{/register}">Регистрация</a>
+            </div>
+            <div class="header__auth" sec:authorize="isAuthenticated()">
+                <span class="bonus-badge" title="Бонусный счёт">⭐ <span th:text="${bonusBalanceGlobal}">0</span></span>
+                <a class="cart-link" th:href="@{/cart}">🛒
+                    <span class="cart-badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">0</span>
+                </a>
+                <a class="nav__link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/products}">Админ-панель</a>
+                <a class="nav__link" th:href="@{/account}" th:text="${currentUserName}">Профиль</a>
+                <form th:action="@{/logout}" method="post"><button class="link-btn" type="submit">Выйти</button></form>
+            </div>
+        </div>
+    </header>
+</th:block>
+
+<main class="container main">
+    <div class="alert alert--error" th:if="${error}" th:text="${error}"></div>
+    <div th:replace="~{${content}}"></div>
+</main>
+
+    <!-- ===== Футер ===== -->
+    <footer class="footer" th:fragment="footer">
+        <div class="container footer__inner">
+            <div class="footer__col">
+                <h4>О компании</h4>
+                <p>Привет! Мы — GameStore, магазин для тех, кто любит играть. 🎮<br>
+                    Продаем консоли PlayStation, Xbox и Nintendo, игры и карты оплаты,
+                    помогаем выбрать подарок и делимся скидками в наших акциях.</p>
+            </div>
+            <div class="footer__col">
+                <h4>Контакты</h4>
+                <p>Телефон: <a href="tel:+74950000000">8 (495) 000-00-00</a><br>
+                    Почта: <a href="mailto:hello@gamestore.ru">hello@gamestore.ru</a></p>
+            </div>
+            <div class="footer__col">
+                <h4>Адрес</h4>
+                <p>г. Ярославль, ул. Игровая, 42<br>Ежедневно с 10:00 до 21:00</p>
+            </div>
+            <div class="footer__col">
+                <h4>Сайт</h4>
+                <p><a th:href="@{/}">gamestore.ru</a><br>
+                    © 2026 GameStore. Все права защищены.</p>
+            </div>
+        </div>
+        <script th:src="@{/js/main.js}"></script>
+    </footer>
+
+</body>
+</html>

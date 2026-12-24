@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Корзина</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+
+<div th:replace="~{fragments/common :: alert}"></div>
+
+
+<section class="section">
+    <h1>Корзина</h1>
+
+    <table class="table" th:if="${!cart.isEmpty()}">
+        <thead>
+        <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${cart}">
+            <td>
+                <a th:href="@{'/product/' + ${item.product.id}}" class="cart-name" th:text="${item.product.name}"></a><br>
+                <span class="muted" th:text="${item.product.platformTitle}"></span>
+            </td>
+            <td th:text="${#numbers.formatDecimal(item.product.discountedPrice, 1, 2)} + ' ₽'"></td>
+            <td>
+                <form th:action="@{'/cart/update/' + ${item.product.id}}" method="post" class="qty-form">
+                    <input type="number" name="quantity" min="0"
+                           th:max="${item.product.stock}" th:value="${item.quantity}">
+                    <button class="btn btn--ghost btn--small" type="submit">ОК</button>
+                </form>
+            </td>
+            <td th:text="${#numbers.formatDecimal(item.sum, 1, 2)} + ' ₽'"></td>
+            <td>
+                <form th:action="@{'/cart/remove/' + ${item.product.id}}" method="post">
+                    <button class="btn btn--danger btn--small" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <td colspan="3"><b>Итого</b></td>
+            <td colspan="2"><b th:text="${#numbers.formatDecimal(total, 1, 2)} + ' ₽'"></b></td>
+        </tr>
+        </tfoot>
+    </table>
+
+    <p class="muted" th:if="${cart.isEmpty()}">Корзина пуста. Загляните в <a th:href="@{/catalog}">каталог</a>!</p>
+
+    <div class="actions-row" th:if="${!cart.isEmpty()}">
+        <a class="btn btn--accent" th:href="@{/checkout}">Перейти к оплате</a>
+        <a class="btn btn--ghost" th:href="@{/catalog}">Продолжить покупки</a>
+    </div>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

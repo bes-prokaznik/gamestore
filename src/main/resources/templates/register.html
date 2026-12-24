@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Регистрация</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+<section class="auth-box">
+    <h1>Регистрация</h1>
+    <p class="muted">Создайте аккаунт по электронной почте — и получите 100 бонусов в подарок!</p>
+
+    <div class="alert alert--error" th:if="${error}" th:text="${error}"></div>
+
+    <form method="post" th:action="@{/register}" th:object="${registerForm}">
+        <label>Имя
+            <input type="text" th:field="*{fullName}" required placeholder="Иван Петров">
+            <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+        </label>
+        <label>Электронная почта
+            <input type="email" th:field="*{email}" required placeholder="you@example.ru">
+            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </label>
+        <label>Пароль (минимум 6 символов)
+            <input type="password" th:field="*{password}" required placeholder="••••••">
+            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </label>
+        <label>Повторите пароль
+            <input type="password" th:field="*{confirmPassword}" required placeholder="••••••">
+            <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+        </label>
+        <button class="btn btn--accent btn--full" type="submit">Зарегистрироваться</button>
+    </form>
+    <p class="muted">Уже есть аккаунт? <a th:href="@{/login}">Войти</a></p>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Главная</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+<section class="hero">
+    <h1>Магазин игровых консолей <span class="text-accent">GameStore</span></h1>
+    <p>PlayStation, Xbox и Nintendo — консоли, игры и карты оплаты в одном месте.
+       Фильтруйте по жанру, возрасту и языку, копите бонусы и ловите акции.</p>
+    <div class="hero__actions">
+        <a class="btn btn--accent" th:href="@{/catalog}">В каталог</a>
+        <a class="btn btn--ghost" th:href="@{/reviews}">Оценить игру</a>
+    </div>
+</section>
+
+<section class="section">
+    <h2>Популярные товары</h2>
+    <div class="grid">
+        <div class="card" th:each="p : ${popular}">
+            <a th:href="@{'/product/' + ${p.id}}">
+                <img th:src="@{'/img/products/' + ${#strings.listSplit(p.photos, ',')[0]}}" alt="Фото товара">
+            </a>
+            <div class="card__body">
+                <span class="card__platform" th:text="${p.platformTitle}"></span>
+                <a class="card__name" th:href="@{'/product/' + ${p.id}}" th:text="${p.name}"></a>
+                <div class="card__meta">
+                    <span class="stars" th:if="${p.reviewCount > 0}"
+                          th:text="${#numbers.formatDecimal(p.avgRating, 1, 1)}"></span>
+                    <span th:if="${p.bestDiscount > 0}" class="discount" th:text="'-' + ${p.bestDiscount} + '%'"></span>
+                </div>
+                <div class="card__price">
+                    <span th:text="${#numbers.formatDecimal(p.discountedPrice, 1, 2)} + ' ₽'"></span>
+                    <del th:if="${p.bestDiscount > 0}"
+                         th:text="${#numbers.formatDecimal(p.price, 1, 2)} + ' ₽'"></del>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

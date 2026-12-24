@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Админ: товары</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+<section class="section">
+    <h1>Управление товарами</h1>
+    <div class="actions-row">
+        <form class="search" method="get" th:action="@{/admin/products}">
+            <input type="search" name="search" placeholder="Поиск по названию" th:value="${search}">
+            <button class="btn btn--ghost" type="submit">Найти</button>
+        </form>
+        <a class="btn btn--accent" th:href="@{/admin/products/new}">+ Добавить товар</a>
+        <a class="btn btn--ghost" th:href="@{/admin/promotions}">Акции</a>
+    </div>
+
+    <table class="table">
+        <thead>
+        <tr><th>Название</th><th>Платформа</th><th>Категория</th><th>Цена</th><th>Скидка</th><th>Наличие</th><th>Активен</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${products}">
+            <td th:text="${p.name}"></td>
+            <td th:text="${p.platformTitle}"></td>
+            <td th:text="${p.categoryTitle}"></td>
+            <td th:text="${#numbers.formatDecimal(p.price, 1, 2)} + ' ₽'"></td>
+            <td th:if="${p.bestDiscount > 0}" th:text="'-' + ${p.bestDiscount} + '%'"></td>
+            <td th:unless="${p.bestDiscount > 0}">—</td>
+            <td th:text="${p.stock} + ' шт.'"></td>
+            <td th:text="${p.active} ? 'да' : 'нет'"></td>
+            <td class="table__actions">
+                <a class="btn btn--ghost btn--small" th:href="@{'/admin/products/' + ${p.id} + '/edit'}">Изменить</a>
+                <form th:action="@{'/admin/products/' + ${p.id} + '/delete'}" method="post" class="inline-form">
+                    <button class="btn btn--danger btn--small" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

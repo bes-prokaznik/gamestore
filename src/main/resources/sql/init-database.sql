@@ -1,0 +1,12 @@
+-- Подготовка базы данных MySQL для GameStore.
+-- Выполните один раз перед первым запуском приложения (например, в MySQL Workbench):
+--
+--   CREATE DATABASE IF NOT EXISTS gamestore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+--   CREATE USER IF NOT EXISTS 'gamestore'@'localhost' IDENTIFIED BY 'gamestore';
+--   GRANT ALL PRIVILEGES ON gamestore.* TO 'gamestore'@'localhost';
+--   FLUSH PRIVILEGES;
+--
+-- Таблицы (users, products, reviews, cart_items, orders, order_items, promotions, ...)
+-- создаются автоматически Hibernate при старте (spring.jpa.hibernate.ddl-auto=update).
+-- Демо-данные (аккаунты, товары, акции, отзывы) добавляет DataSeeder только один раз,
+-- если таблица users пуста: повторный запуск и перезапуски данные не стирают.

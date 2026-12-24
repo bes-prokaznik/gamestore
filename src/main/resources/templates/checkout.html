@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Оплата заказа</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+<section class="section checkout">
+    <h1>Оформление заказа</h1>
+    <div class="alert alert--error" th:if="${error}" th:text="${error}"></div>
+
+    <table class="table" th:if="${!cart.isEmpty()}">
+        <thead><tr><th>Товар</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+        <tbody>
+        <tr th:each="item : ${cart}">
+            <td th:text="${item.product.name}"></td>
+            <td th:text="${item.quantity}"></td>
+            <td th:text="${#numbers.formatDecimal(item.sum, 1, 2)} + ' ₽'"></td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr><td colspan="2"><b>Итого</b></td>
+            <td><b th:text="${#numbers.formatDecimal(total, 1, 2)} + ' ₽'"></b></td></tr>
+        </tfoot>
+    </table>
+
+    <form method="post" th:action="@{/checkout}" class="checkout__form" th:if="${!cart.isEmpty()}">
+        <label class="checkbox">
+            <input type="checkbox" name="useBonus" value="true">
+            Списать бонусы со счёта (доступно: <span th:text="${bonusBalance} + ' ⭐'"></span>,
+            не больше половины суммы заказа)
+        </label>
+        <button class="btn btn--accent" type="submit">Оплатить</button>
+    </form>
+
+    <p class="muted" th:if="${cart.isEmpty()}">Корзина пуста — оплатить пока нечего.</p>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>

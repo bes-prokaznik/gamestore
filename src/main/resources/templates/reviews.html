@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(~{::title})}">
+    <title>Оценить игру</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/common :: header}"></th:block>
+
+<section class="section">
+    <h1>Оценить игру</h1>
+    <p class="muted">Найдите игру по названию и поставьте ей оценку от 1 до 5 звёзд.</p>
+
+    <form class="search search--big" method="get" th:action="@{/reviews}">
+        <input type="search" name="search" placeholder="Название игры, например: Spider" th:value="${search}">
+        <button class="btn btn--accent" type="submit">Найти</button>
+    </form>
+
+    <div class="grid">
+        <div class="card" th:each="p : ${products}">
+            <a th:href="@{'/product/' + ${p.id}}">
+                <img th:src="@{'/img/products/' + ${#strings.listSplit(p.photos, ',')[0]}}" alt="Фото игры">
+            </a>
+            <div class="card__body">
+                <span class="card__platform" th:text="${p.platformTitle}"></span>
+                <a class="card__name" th:href="@{'/product/' + ${p.id}}" th:text="${p.name}"></a>
+
+                <div class="card__meta">
+                    <span class="stars" th:if="${p.reviewCount > 0}"
+                          th:text="'★ ' + ${#numbers.formatDecimal(p.avgRating, 1, 1)}"></span>
+                    <span class="muted" th:if="${p.genre != null and p.genre != '—'}" th:text="${p.genre}"></span>
+                </div>
+
+                <a class="btn btn--accent btn--small" th:href="@{'/product/' + ${p.id} + '#reviews'}">Поставить оценку</a>
+            </div>
+        </div>
+    </div>
+    <p class="muted" th:if="${products.isEmpty()}">Игры с таким названием не найдены.</p>
+</section>
+
+<th:block th:replace="~{fragments/common :: footer}"></th:block>
+</body>
+</html>
