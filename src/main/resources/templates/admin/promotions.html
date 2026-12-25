@@ -41,6 +41,17 @@
         <label class="checkbox">
             <input type="checkbox" name="active" value="true"> Активна сразу
         </label>
+
+        <fieldset>
+            <legend>Товары акции</legend>
+            <div class="product-checks">
+                <label th:each="p : ${products}">
+                    <input type="checkbox" name="productIds" th:value="${p.id}">
+                    <span th:text="${p.name}">Название</span>
+                </label>
+            </div>
+        </fieldset>
+
         <button class="btn btn--accent" type="submit">Сохранить акцию</button>
     </form>
 </section>

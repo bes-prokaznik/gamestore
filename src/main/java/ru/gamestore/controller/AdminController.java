@@ -92,6 +92,7 @@ public class AdminController {
     @GetMapping("/promotions")
     public String promotions(Model model) {
         model.addAttribute("promotions", promotionService.getAll());
+        model.addAttribute("products", productService.findAll());
         return "admin/promotions";
     }
 
@@ -99,15 +100,15 @@ public class AdminController {
     public String savePromotion(@RequestParam(required = false) Long id,
                                 @RequestParam String title,
                                 @RequestParam int discountPercent,
-                                @RequestParam(defaultValue = "false") boolean active) {
+                                @RequestParam(defaultValue = "false") boolean active,
+                                @RequestParam(required = false) List<Long> productIds) {
         Promotion promotion = id == null ? new Promotion() : promotionService.getById(id);
         promotion.setTitle(title);
         promotion.setDiscountPercent(discountPercent);
         promotion.setActive(active);
-        promotionService.save(promotion);
+        promotionService.save(promotion, productIds); // ← новый сигнатура
         return "redirect:/admin/promotions";
     }
-
     @PostMapping("/promotions/{id}/delete")
     public String deletePromotion(@PathVariable Long id) {
         promotionService.delete(id);
