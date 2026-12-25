@@ -30,6 +30,6 @@ public class CartItem {
     private int quantity = 1;
 
     public double getSum() {
-        return product.getPrice().doubleValue() * quantity;
+        return product.getDiscountedPrice().doubleValue() * quantity;
     }
 }

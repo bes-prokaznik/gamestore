@@ -21,7 +21,9 @@ public class CartService {
     private final ProductService productService;
 
     public List<CartItem> getCart(User user) {
-        return cartItemRepository.findByUser(user);
+        List<CartItem> cart = cartItemRepository.findByUser(user);
+        cart.forEach(item -> productService.fillTransient(item.getProduct()));
+        return cart;
     }
 
     public int getCount(User user) {
